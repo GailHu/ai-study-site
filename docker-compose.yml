@@ -1,0 +1,37 @@
+# LangChain 学习站 - Docker Compose
+#
+# 本地构建启动：
+#   docker compose up -d --build
+#
+# 直接拉取 CNB 镜像启动：
+#   docker compose pull
+#   docker compose up -d
+#
+# 配置 API Key（推荐）：
+#   复制 .env.example 为 .env 后填写 AI_API_KEY 等变量
+
+services:
+  ai-study-site:
+    # 默认使用已推送的 CNB 镜像；本地开发可加 --build 覆盖
+    image: ${IMAGE:-docker.cnb.cool/gail_hu/hello-cnb/ai-study-site:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-study-site
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      # 通过环境变量注入模型配置（勿把真实 Key 写进仓库）
+      AI_API_KEY: ${AI_API_KEY:-demo}
+      AI_BASE_URL: ${AI_BASE_URL:-https://open.bigmodel.cn/api/paas}
+      AI_COMPLETIONS_PATH: ${AI_COMPLETIONS_PATH:-/v4/chat/completions}
+      AI_MODEL: ${AI_MODEL:-glm-4-flash}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx512m}
+    volumes:
+      # SQLite 与运行数据持久化
+      - ai-study-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ai-study-data:

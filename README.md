@@ -69,6 +69,29 @@ mvn -B package -DskipTests
 java -jar target/langchain-learning-1.0.0.jar
 ```
 
+## Docker 部署
+
+仓库已包含 `Dockerfile` 与 `docker-compose.yml`。CNB 镜像：
+
+`docker.cnb.cool/gail_hu/hello-cnb/ai-study-site:latest`
+
+```bash
+# 1. 配置环境变量
+cp .env.example .env
+# 编辑 .env，填写 AI_API_KEY 等
+
+# 2a. 拉取 CNB 镜像并启动
+docker compose pull
+docker compose up -d
+
+# 2b. 或本地构建后启动
+docker compose up -d --build
+
+# 3. 访问 http://localhost:8080
+# 查看日志：docker compose logs -f
+# 停止：docker compose down
+```
+
 
 
 ### 可选配置

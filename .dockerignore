@@ -1,0 +1,16 @@
+target/
+.git/
+.idea/
+.vscode/
+*.db
+*.db-journal
+*.log
+app.log
+src/main/resources/application-local.yml
+.env
+.env.local
+*.iml
+**/__pycache__/
+.DS_Store
+Thumbs.db
+OPEN_SOURCE_READY.md
