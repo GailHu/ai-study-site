@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: langchain-learning
+  profiles:
+    # 默认启用 local 配置，密钥请在 application-local.yml 中填写
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: jdbc:sqlite:langchain-learning.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: 10MB
+  ai:
+    zhipuai:
+      api-key: ${ZHIPUAI_API_KEY:demo}
+      chat:
+        options:
+          model: glm-4-flash
+          temperature: 0.7
+
+sandbox:
+  # 在线运行 Java 代码使用的 JDK home；留空则按 SANDBOX_JDK_HOME → JAVA_HOME → 默认路径 探测
+  jdk-home: ${SANDBOX_JDK_HOME:}
+
+logging:
+  level:
+    org.hibernate.SQL: warn
+    org.springframework.ai: info

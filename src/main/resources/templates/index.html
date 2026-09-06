@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('课程中心')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('home')}"></nav>
+
+<main class="container">
+    <section class="hero">
+        <h1>从零开始掌握 <span class="accent">LangChain</span></h1>
+        <p class="hero-sub">
+            系统化的 LangChain 中文学习路径，涵盖 Prompt、Chain、Agent、RAG 等核心概念。
+            还有一站式 AI 学习助手随时为你答疑。
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" th:href="@{/chat}">🤖 问问 AI 助手</a>
+            <a class="btn btn-outline" href="#categories">开始学习 ↓</a>
+        </div>
+        <div class="hero-stats" th:if="${user != null and stats != null}">
+            <div class="stat"><strong th:text="${totalLessons}">0</strong><span>课程总数</span></div>
+            <div class="stat"><strong th:text="${stats.completed}">0</strong><span>已完成</span></div>
+            <div class="stat"><strong th:text="${stats.inProgress}">0</strong><span>学习中</span></div>
+            <div class="stat"><strong th:text="${stats.percent} + '%'">0%</strong><span>完成率</span></div>
+        </div>
+        <div class="hero-stats" th:if="${user == null}">
+            <div class="stat"><strong th:text="${totalLessons}">0</strong><span>课程总数</span></div>
+            <div class="stat"><strong th:text="${categoryCount}">3</strong><span>大分类</span></div>
+            <div class="stat"><strong>24h</strong><span>AI 助手在线</span></div>
+            <a class="stat stat-link" th:href="@{/register}"><strong>免费注册</strong><span>记录学习进度 →</span></a>
+        </div>
+    </section>
+
+    <section id="categories">
+        <th:block th:each="entry : ${byCategory}">
+            <h2 class="category-title" th:text="${entry.key}">分类</h2>
+            <div class="lesson-grid">
+                <a class="lesson-card" th:each="lesson : ${entry.value}" th:href="@{'/lesson/' + ${lesson.id}}">
+                    <div class="lesson-card-head">
+                        <span class="badge"
+                              th:classappend="${lesson.difficulty}=='入门' ? 'b-green' : (${lesson.difficulty}=='高级' ? 'b-red' : 'b-yellow')"
+                              th:text="${lesson.difficulty}">难度</span>
+                        <span class="badge"
+                              th:if="${user != null and statusMap != null}"
+                              th:with="st=${statusMap[lesson.id]}"
+                              th:classappend="${st}=='COMPLETED' ? 'b-green' : (${st}=='IN_PROGRESS' ? 'b-yellow' : 'b-gray')"
+                              th:text="${st}=='COMPLETED' ? '✓ 已完成' : (${st}=='IN_PROGRESS' ? '学习中' : '未开始')">未开始</span>
+                    </div>
+                    <h3 th:text="${lesson.title}">课程标题</h3>
+                    <p th:text="${lesson.summary}">课程摘要</p>
+                    <span class="lesson-more">开始学习 →</span>
+                </a>
+            </div>
+        </th:block>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

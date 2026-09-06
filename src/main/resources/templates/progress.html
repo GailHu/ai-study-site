@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('学习进度')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('progress')}"></nav>
+
+<main class="container">
+    <h1 class="page-title">我的学习进度</h1>
+
+    <section class="stats-cards">
+        <div class="stats-card">
+            <span class="stats-num" th:text="${stats.percent} + '%'">0%</span>
+            <span class="stats-label">总完成率</span>
+            <div class="progress-bar"><div class="progress-fill" th:style="'width:' + ${stats.percent} + '%'"></div></div>
+        </div>
+        <div class="stats-card">
+            <span class="stats-num" th:text="${stats.completed}">0</span>
+            <span class="stats-label">已完成课程</span>
+        </div>
+        <div class="stats-card">
+            <span class="stats-num" th:text="${stats.inProgress}">0</span>
+            <span class="stats-label">学习中</span>
+        </div>
+        <div class="stats-card">
+            <span class="stats-num" th:text="${stats.totalLessons - stats.completed}">0</span>
+            <span class="stats-label">剩余课程</span>
+        </div>
+    </section>
+
+    <th:block th:each="entry : ${byCategory}">
+        <h2 class="category-title" th:text="${entry.key}">分类</h2>
+        <table class="progress-table">
+            <thead>
+            <tr><th>课程</th><th>难度</th><th>状态</th><th>操作</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="lesson : ${entry.value}">
+                <td><a th:href="@{'/lesson/' + ${lesson.id}}" th:text="${lesson.title}">课程</a></td>
+                <td th:text="${lesson.difficulty}">难度</td>
+                <td>
+                    <span class="badge"
+                          th:with="st=${statusMap[lesson.id]}"
+                          th:classappend="${st}=='COMPLETED' ? 'b-green' : (${st}=='IN_PROGRESS' ? 'b-yellow' : 'b-gray')"
+                          th:text="${st}=='COMPLETED' ? '✓ 已完成' : (${st}=='IN_PROGRESS' ? '学习中' : '未开始')">状态</span>
+                </td>
+                <td>
+                    <div class="row-actions">
+                        <button class="btn btn-ghost btn-sm"
+                                th:disabled="${statusMap[lesson.id]}=='IN_PROGRESS'"
+                                onclick="markFromRow(this, 'IN_PROGRESS')"
+                                th:data-lesson-id="${lesson.id}">学习中</button>
+                        <button class="btn btn-ghost btn-sm"
+                                th:disabled="${statusMap[lesson.id]}=='COMPLETED'"
+                                onclick="markFromRow(this, 'COMPLETED')"
+                                th:data-lesson-id="${lesson.id}">完成</button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

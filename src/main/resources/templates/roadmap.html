@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('学习路线图')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('roadmap')}"></nav>
+
+<main class="container roadmap-page">
+    <!-- 顶部：整体进度 -->
+    <section class="rm-hero">
+        <div class="rm-ring-wrap">
+            <div class="rm-ring"
+                 th:with="p=${stats != null ? stats.percent : 0}"
+                 th:style="'background: conic-gradient(var(--green) ' + ${p} + '%, #e3ede7 0)'">
+                <div class="rm-ring-inner">
+                    <strong th:text="${stats != null ? stats.percent + '%' : '0%'}">0%</strong>
+                    <span>总进度</span>
+                </div>
+            </div>
+        </div>
+        <div class="rm-hero-text">
+            <h1>🗺️ 你的 LangChain 学习之旅</h1>
+            <p class="rm-hero-sub" th:if="${user != null}" th:text="${user.username} + '，沿着这条路线一路走下去，从零基础到能造自己的 AI 助手。'">
+                沿着这条路线一路走下去，从零基础到能造自己的 AI 助手。
+            </p>
+            <p class="rm-hero-sub" th:if="${user == null}">9 个阶段、58 篇课程，从零基础到能造自己的 AI 助手。登录后即可记录进度、点亮成就。</p>
+            <div class="rm-hero-stats" th:if="${stats != null}">
+                <span class="rm-chip">📚 <b th:text="${stats.totalLessons}">0</b> 篇课程</span>
+                <span class="rm-chip rm-chip-green">✓ 已完成 <b th:text="${stats.completed}">0</b></span>
+                <span class="rm-chip rm-chip-yellow">📖 学习中 <b th:text="${stats.inProgress}">0</b></span>
+            </div>
+            <div class="rm-hero-actions">
+                <a class="btn btn-primary" th:if="${nextLesson != null}"
+                   th:href="@{'/lesson/' + ${nextLesson.id}}">
+                    ▶ 继续学习：<span th:text="${nextLesson.title}">下一课</span>
+                </a>
+                <a class="btn btn-outline" th:if="${user == null}" th:href="@{/register}">免费注册，开始旅程</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 中部：里程碑时间轴 -->
+    <section class="rm-timeline">
+        <div class="rm-line"></div>
+        <div class="rm-stage" th:each="stage, it : ${stages}">
+            <div class="rm-node-wrap">
+                <div class="rm-node"
+                     th:classappend="${stage.finished} ? 'rm-node-done' : (${stage.done > 0} ? 'rm-node-doing' : '')">
+                    <span th:text="${stage.finished} ? '✓' : ${stage.no}">1</span>
+                </div>
+                <div class="rm-node-line-label" th:if="${!it.last}">↓</div>
+            </div>
+            <div class="rm-card"
+                 th:classappend="${stage.finished} ? 'rm-card-done' : (${stage.done > 0} ? 'rm-card-doing' : '')">
+                <div class="rm-card-head">
+                    <span class="rm-stage-icon" th:text="${stage.icon}">📘</span>
+                    <div class="rm-card-title">
+                        <h3 th:text="${stage.category}">分类</h3>
+                        <p th:text="${stage.subtitle}">副标题</p>
+                    </div>
+                    <span class="badge"
+                          th:classappend="${stage.finished} ? 'b-green' : (${stage.done > 0} ? 'b-yellow' : 'b-gray')"
+                          th:text="${stage.finished} ? '✓ 阶段完成' : ${stage.done} + '/' + ${stage.total}">0/0</span>
+                </div>
+                <div class="rm-progress"><div class="rm-progress-fill"
+                     th:style="'width:' + ${stage.percent} + '%'"></div></div>
+                <div class="rm-lessons">
+                    <a class="rm-lesson"
+                       th:each="lesson : ${stage.lessons}"
+                       th:href="@{'/lesson/' + ${lesson.id}}"
+                       th:with="st=${user != null and statusMap != null ? statusMap[lesson.id] : null}"
+                       th:classappend="${st}=='COMPLETED' ? 'rm-l-done' : (${st}=='IN_PROGRESS' ? 'rm-l-doing' : '')">
+                        <span class="rm-l-check" th:text="${st}=='COMPLETED' ? '✓' : (${st}=='IN_PROGRESS' ? '●' : '○')">○</span>
+                        <span class="rm-l-title" th:text="${lesson.title}">课程</span>
+                        <span class="rm-l-diff" th:text="${lesson.difficulty}">难度</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="rm-endpoint">🎉 终点：造出你自己的 AI 助手</div>
+    </section>
+
+    <!-- 底部：成就墙 -->
+    <section class="rm-achievements">
+        <h2>🏅 成就墙</h2>
+        <div class="rm-ach-grid">
+            <div class="rm-ach" th:each="a : ${achievements}"
+                 th:classappend="${a.unlocked} ? 'rm-ach-on' : 'rm-ach-off'">
+                <span class="rm-ach-icon" th:text="${a.unlocked} ? ${a.icon} : '🔒'">🏅</span>
+                <strong th:text="${a.name}">成就</strong>
+                <span class="rm-ach-desc" th:text="${a.desc}">描述</span>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

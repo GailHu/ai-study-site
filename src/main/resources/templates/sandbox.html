@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Java 代码沙箱')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('sandbox')}"></nav>
+
+<main class="container sandbox-page">
+    <section class="sb-header">
+        <h1>⚡ Java 在线沙箱</h1>
+        <p class="sb-sub">在浏览器里直接编写并运行 Java 代码。代码在隔离沙箱中执行：独立临时目录、禁止网络与进程操作、10 秒超时熔断。</p>
+        <div class="sb-toolbar">
+            <label for="sb-example">📖 示例：</label>
+            <select id="sb-example" onchange="loadExample(this.value)">
+                <option value="hello">Hello World</option>
+                <option value="loop">循环与条件</option>
+                <option value="object">类与对象</option>
+                <option value="stream">Stream 流式处理</option>
+                <option value="string">字符串与 StringBuilder</option>
+            </select>
+            <button id="sb-run" class="btn btn-primary" onclick="runCode()">▶ 运行 (Ctrl+Enter)</button>
+            <button class="btn btn-ghost" onclick="clearOut()">清空输出</button>
+        </div>
+    </section>
+
+    <section class="sb-editor-wrap">
+        <textarea id="sb-code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </section>
+
+    <section class="sb-output-wrap">
+        <div class="sb-output-head">
+            <span>🖥 控制台输出</span>
+            <span id="sb-status" class="sb-status">就绪</span>
+        </div>
+        <pre id="sb-output" class="sb-output">点击「运行」或按 Ctrl+Enter 执行代码…
+提示：主类名任意（自动识别 public class），推荐用 Main。</pre>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:src="@{/js/sandbox.js}"></script>
+</body>
+</html>

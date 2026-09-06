@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - LangChain 学习中心'">LangChain 学习中心</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+</head>
+<body>
+<nav th:fragment="nav(current)" class="topnav">
+    <div class="nav-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-icon">🔗</span> LangChain 学习中心
+        </a>
+        <div class="nav-links">
+            <a th:href="@{/}" th:classappend="${current}=='home' ? 'active'">课程</a>
+            <a th:href="@{/roadmap}" th:classappend="${current}=='roadmap' ? 'active'">学习路线</a>
+            <a th:href="@{/chat}" th:classappend="${current}=='chat' ? 'active'">AI 助手</a>
+            <a th:href="@{/sandbox}" th:classappend="${current}=='sandbox' ? 'active'">代码沙箱</a>
+            <a th:href="@{/progress}" th:classappend="${current}=='progress' ? 'active'">学习进度</a>
+        </div>
+        <div class="nav-user">
+            <th:block th:if="${user != null}">
+                <span class="user-badge">👤 <span th:text="${user.username}">user</span></span>
+                <button class="btn btn-ghost btn-sm" onclick="logout()">退出</button>
+            </th:block>
+            <th:block th:if="${user == null}">
+                <a class="btn btn-ghost btn-sm" th:href="@{/login}">登录</a>
+                <a class="btn btn-primary btn-sm" th:href="@{/register}">注册</a>
+            </th:block>
+        </div>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="footer">
+    <p>LangChain 学习中心 · Spring AI + SQLite 构建 · 学习快乐 🎉</p>
+</footer>
+
+<script th:fragment="scripts" th:src="@{/js/main.js}"></script>
+</body>
+</html>

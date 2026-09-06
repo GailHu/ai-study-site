@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('MCP 在线开发台')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('mcp')}"></nav>
+
+<main class="container mcp-page">
+    <section class="sb-header">
+        <h1>🔌 MCP 在线开发台</h1>
+        <p class="sb-sub">
+            在浏览器里连接 MCP Server、自动发现工具、在线调用并查看结果。
+            支持 stdio（本地子进程）与 HTTP/SSE（远程）两种传输。
+            <b class="mcp-warn">⚠️ 请只连接可信来源的 Server——stdio 方式会在本机执行命令。</b>
+        </p>
+    </section>
+
+    <!-- 连接表单 -->
+    <section class="mcp-connect card-box">
+        <h2>1️⃣ 连接一个 MCP Server</h2>
+        <div class="mcp-form">
+            <div class="field-row">
+                <label>名称</label>
+                <input id="mcp-name" type="text" placeholder="如 course-server">
+            </div>
+            <div class="field-row">
+                <label>传输方式</label>
+                <select id="mcp-transport" onchange="renderTransport()">
+                    <option value="stdio">stdio（本地子进程）</option>
+                    <option value="sse">HTTP / SSE（远程）</option>
+                </select>
+            </div>
+            <div id="mcp-stdio-fields">
+                <div class="field-row">
+                    <label>启动命令</label>
+                    <input id="mcp-command" type="text" placeholder="如 python">
+                </div>
+                <div class="field-row">
+                    <label>参数（每行一个）</label>
+                    <textarea id="mcp-args" rows="3" placeholder="server.py"></textarea>
+                </div>
+            </div>
+            <div id="mcp-sse-fields" hidden>
+                <div class="field-row">
+                    <label>Server URL</label>
+                    <input id="mcp-url" type="text" placeholder="http://localhost:3001">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="connectServer()">🔌 连接</button>
+        </div>
+    </section>
+
+    <!-- 已连接列表 -->
+    <section class="mcp-servers">
+        <h2>2️⃣ 已连接的 Server 与工具</h2>
+        <div id="mcp-server-list" class="mcp-server-list">
+            <p class="mcp-empty">尚未连接任何 Server。连接后这里会列出它暴露的全部工具。</p>
+        </div>
+    </section>
+
+    <!-- 调用结果 -->
+    <section class="sb-output-wrap">
+        <div class="sb-output-head">
+            <span>🖥 调用结果</span>
+            <span id="mcp-status" class="sb-status">就绪</span>
+        </div>
+        <pre id="mcp-output" class="sb-output">连接 Server 后，点击任意工具的「调用」查看结果。</pre>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+<script th:src="@{/js/mcp.js}"></script>
+</body>
+</html>

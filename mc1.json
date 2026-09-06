@@ -1,0 +1,1 @@
+{"name": "echo", "transport": "stdio", "command": "python", "args": ["test-mcp/echo_server.py"]}

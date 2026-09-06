@@ -1,0 +1,18 @@
+# ============================================================
+# 本地私有配置示例
+#
+# 使用方法：复制本文件为 application-local.yml，填入你的智谱 API Key。
+# API Key 免费申请：https://open.bigmodel.cn  （glm-4-flash 模型免费）
+# 也可以换成其他模型名，如 glm-4-plus / glm-4-air 等。
+#
+# application-local.yml 已被 .gitignore 忽略，请勿提交到公共仓库。
+# ============================================================
+
+spring:
+  ai:
+    zhipuai:
+      api-key: demo        # <-- 在这里直接填入你的智谱 API Key
+      chat:
+        options:
+          model: glm-4-flash   # <-- 可选：更换模型
+          temperature: 0.7

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('注册')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('')}"></nav>
+
+<main class="auth-wrap">
+    <form class="auth-card" id="auth-form" onsubmit="return doAuth('/api/auth/register')">
+        <h1>创建账号 🎓</h1>
+        <p class="auth-sub">注册即可开始你的 LangChain 学习之旅。</p>
+        <div class="field">
+            <label for="username">用户名</label>
+            <input id="username" name="username" type="text" required minlength="2" maxlength="20" autocomplete="username">
+        </div>
+        <div class="field">
+            <label for="password">密码（至少 6 位）</label>
+            <input id="password" name="password" type="password" required minlength="6" autocomplete="new-password">
+        </div>
+        <p id="auth-error" class="auth-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">注 册</button>
+        <p class="auth-switch">已有账号？<a th:href="@{/login}">直接登录</a></p>
+    </form>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

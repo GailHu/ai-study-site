@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('登录')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('')}"></nav>
+
+<main class="auth-wrap">
+    <form class="auth-card" id="auth-form" onsubmit="return doAuth('/api/auth/login')">
+        <h1>欢迎回来 👋</h1>
+        <p class="auth-sub">登录后可记录学习进度，并保留与 AI 助手的对话历史。</p>
+        <div class="field">
+            <label for="username">用户名</label>
+            <input id="username" name="username" type="text" required autocomplete="username">
+        </div>
+        <div class="field">
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" required autocomplete="current-password">
+        </div>
+        <p id="auth-error" class="auth-error"></p>
+        <button type="submit" class="btn btn-primary btn-block">登 录</button>
+        <p class="auth-switch">还没有账号？<a th:href="@{/register}">立即注册</a></p>
+    </form>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>
