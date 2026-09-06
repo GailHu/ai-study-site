@@ -21,7 +21,7 @@ public class PageController {
     /** 推荐学习路径的阶段顺序 */
     private static final List<String> LEARNING_PATH = List.of(
             "入门基础", "核心概念", "Prompt Engineering", "AI 工具开发", "机器学习基础",
-            "Transformer 架构", "MoE 混合专家", "进阶应用", "RAG 进阶", "生态与工具",
+            "Transformer 架构", "MoE 混合专家", "进阶应用", "Agent Loop", "RAG 进阶", "生态与工具",
             "LlamaIndex", "LangGraph", "MCP 协议", "OpenClaw 实战", "Harness 架构", "实战案例");
 
     private static final Map<String, String> STAGE_ICONS = Map.ofEntries(
@@ -29,10 +29,11 @@ public class PageController {
             Map.entry("Prompt Engineering", "✍️"), Map.entry("AI 工具开发", "🔧"),
             Map.entry("机器学习基础", "📐"), Map.entry("Transformer 架构", "🔬"),
             Map.entry("MoE 混合专家", "🧠"), Map.entry("进阶应用", "🚀"),
-            Map.entry("RAG 进阶", "🎯"), Map.entry("生态与工具", "🧰"),
-            Map.entry("LlamaIndex", "🦙"), Map.entry("LangGraph", "🕸"),
-            Map.entry("MCP 协议", "🔌"), Map.entry("OpenClaw 实战", "🦞"),
-            Map.entry("Harness 架构", "🛠"), Map.entry("实战案例", "🏆"));
+            Map.entry("Agent Loop", "🔄"), Map.entry("RAG 进阶", "🎯"),
+            Map.entry("生态与工具", "🧰"), Map.entry("LlamaIndex", "🦙"),
+            Map.entry("LangGraph", "🕸"), Map.entry("MCP 协议", "🔌"),
+            Map.entry("OpenClaw 实战", "🦞"), Map.entry("Harness 架构", "🛠"),
+            Map.entry("实战案例", "🏆"));
 
     private static final Map<String, String> STAGE_SUBTITLES = Map.ofEntries(
             Map.entry("入门基础", "认识 LangChain，跑通第一个程序"),
@@ -43,6 +44,7 @@ public class PageController {
             Map.entry("Transformer 架构", "深入模型的引擎室"),
             Map.entry("MoE 混合专家", "大模型的稀疏化之道"),
             Map.entry("进阶应用", "Agent、RAG 与智能体工程"),
+            Map.entry("Agent Loop", "先手写 while，再学框架与生产化"),
             Map.entry("RAG 进阶", "文档切分、多路召回与重排"),
             Map.entry("生态与工具", "LangSmith、LangGraph、LangServe"),
             Map.entry("LlamaIndex", "数据框架：从入门到精通"),
@@ -126,9 +128,8 @@ public class PageController {
     }
 
     @GetMapping("/chat")
-    public String chat(Model model, HttpSession session) {
-        model.addAttribute("user", currentUser(session));
-        return "chat";
+    public String chat() {
+        return "redirect:/?open=assistant";
     }
 
     @GetMapping("/sandbox")
@@ -195,6 +196,8 @@ public class PageController {
                 categoryDone(byCategory, statusMap, "MoE 混合专家")));
         achievements.add(achievement("🚀", "Agent 探索者", "完成「进阶应用」全部课程",
                 categoryDone(byCategory, statusMap, "进阶应用")));
+        achievements.add(achievement("🔄", "循环建造者", "完成「Agent Loop」全部课程",
+                categoryDone(byCategory, statusMap, "Agent Loop")));
         achievements.add(achievement("🎯", "检索优化师", "完成「RAG 进阶」全部课程",
                 categoryDone(byCategory, statusMap, "RAG 进阶")));
         achievements.add(achievement("🦙", "数据框架达人", "完成「LlamaIndex」全部课程",

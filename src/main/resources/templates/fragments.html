@@ -16,7 +16,6 @@
         <div class="nav-links">
             <a th:href="@{/}" th:classappend="${current}=='home' ? 'active'">课程</a>
             <a th:href="@{/roadmap}" th:classappend="${current}=='roadmap' ? 'active'">学习路线</a>
-            <a th:href="@{/chat}" th:classappend="${current}=='chat' ? 'active'">AI 助手</a>
             <a th:href="@{/sandbox}" th:classappend="${current}=='sandbox' ? 'active'">代码沙箱</a>
             <a th:href="@{/progress}" th:classappend="${current}=='progress' ? 'active'">学习进度</a>
         </div>
@@ -37,6 +36,63 @@
     <p>LangChain 学习中心 · Spring AI + SQLite 构建 · 学习快乐 🎉</p>
 </footer>
 
-<script th:fragment="scripts" th:src="@{/js/main.js}"></script>
+<!-- 全局 AI 对话助手：右下角可拖动机器人浮窗 -->
+<th:block th:fragment="assistant">
+<div id="ai-assistant" class="ai-assistant" aria-live="polite">
+    <div id="ai-panel" class="ai-panel" hidden>
+        <header class="ai-panel-head">
+            <div class="ai-panel-title">
+                <span class="ai-panel-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="8" width="14" height="11" rx="3"/>
+                        <circle cx="9.5" cy="13" r="1.2" fill="currentColor" stroke="none"/>
+                        <circle cx="14.5" cy="13" r="1.2" fill="currentColor" stroke="none"/>
+                        <path d="M12 3v3M9 19v2M15 19v2"/>
+                    </svg>
+                </span>
+                <div>
+                    <strong>链链 · AI 导师</strong>
+                    <p>LangChain 学习答疑，随时问</p>
+                </div>
+            </div>
+            <button type="button" id="ai-panel-close" class="ai-panel-close" aria-label="关闭对话窗" title="关闭">×</button>
+        </header>
+        <div class="ai-quick" id="ai-quick">
+            <button type="button" data-ask="我的学习进度怎么样？">📊 学习进度</button>
+            <button type="button" data-ask="推荐一下接下来该学什么">📚 学什么</button>
+            <button type="button" data-ask="什么是 LCEL？">LCEL</button>
+            <button type="button" data-ask="RAG 的完整流程是怎样的？">RAG 流程</button>
+        </div>
+        <div id="chat-box" class="chat-box ai-chat-box">
+            <div class="msg assistant">
+                <div class="bubble">你好！我是 LangChain 学习导师「链链」🦜🔗<br>
+                    有关于 LangChain 的问题尽管问我，例如「LCEL 怎么用」「RAG 怎么做」。</div>
+            </div>
+        </div>
+        <p class="ai-login-tip" th:if="${user == null}">
+            未登录时聊天记录不会保存。<a th:href="@{/login}">登录</a>后可保留历史。
+        </p>
+        <form id="chat-form" class="chat-input ai-chat-input">
+            <textarea id="chat-text" rows="1" placeholder="输入问题…（Enter 发送）"></textarea>
+            <button type="submit" id="chat-send" class="btn btn-primary">发送</button>
+        </form>
+    </div>
+    <button type="button" id="ai-fab" class="ai-fab" aria-label="打开 AI 助手" title="拖动可移动，点击打开对话">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="8" width="14" height="11" rx="3"/>
+            <circle cx="9.5" cy="13" r="1.3" fill="currentColor" stroke="none"/>
+            <circle cx="14.5" cy="13" r="1.3" fill="currentColor" stroke="none"/>
+            <path d="M12 3v3M9 19v2M15 19v2M8 11.5h8"/>
+        </svg>
+        <span class="ai-fab-pulse" aria-hidden="true"></span>
+    </button>
+</div>
+</th:block>
+
+<th:block th:fragment="scripts">
+    <th:block th:replace="~{fragments :: assistant}"></th:block>
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/chat.js}"></script>
+</th:block>
 </body>
 </html>

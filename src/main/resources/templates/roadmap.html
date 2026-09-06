@@ -22,7 +22,10 @@
             <p class="rm-hero-sub" th:if="${user != null}" th:text="${user.username} + '，沿着这条路线一路走下去，从零基础到能造自己的 AI 助手。'">
                 沿着这条路线一路走下去，从零基础到能造自己的 AI 助手。
             </p>
-            <p class="rm-hero-sub" th:if="${user == null}">9 个阶段、58 篇课程，从零基础到能造自己的 AI 助手。登录后即可记录进度、点亮成就。</p>
+            <p class="rm-hero-sub" th:if="${user == null}"
+               th:text="${stages.size()} + ' 个阶段、' + ${totalLessons} + ' 篇课程，从零基础到能造自己的 AI 助手。登录后即可记录进度、点亮成就。'">
+                多阶段系统化课程，从零基础到能造自己的 AI 助手。登录后即可记录进度、点亮成就。
+            </p>
             <div class="rm-hero-stats" th:if="${stats != null}">
                 <span class="rm-chip">📚 <b th:text="${stats.totalLessons}">0</b> 篇课程</span>
                 <span class="rm-chip rm-chip-green">✓ 已完成 <b th:text="${stats.completed}">0</b></span>

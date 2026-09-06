@@ -70,7 +70,10 @@
         </nav>
 
         <div class="lesson-ask">
-            <a class="btn btn-primary" th:href="@{/chat}">🤖 对本课有疑问？问问 AI 助手</a>
+            <button type="button" class="btn btn-primary" id="lesson-ask-btn"
+                    th:data-lesson-title="${lesson.title}">
+                🤖 对本课有疑问？问问 AI 助手
+            </button>
         </div>
     </article>
 </main>

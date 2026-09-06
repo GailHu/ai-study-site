@@ -12,7 +12,7 @@
             还有一站式 AI 学习助手随时为你答疑。
         </p>
         <div class="hero-actions">
-            <a class="btn btn-primary" th:href="@{/chat}">🤖 问问 AI 助手</a>
+            <button type="button" class="btn btn-primary" onclick="openAiAssistant()">🤖 问问 AI 助手</button>
             <a class="btn btn-outline" href="#categories">开始学习 ↓</a>
         </div>
         <div class="hero-stats" th:if="${user != null and stats != null}">

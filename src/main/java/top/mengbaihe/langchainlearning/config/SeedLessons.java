@@ -615,6 +615,7 @@ if __name__ == "__main__":
             addAll(SeedLessonsLangGraph.all());
             addAll(SeedLessonsMcp.all());
             addAll(SeedLessonsAiTools.all());
+            addAll(SeedLessonsAgentLoop.all());
         }};
     }
 }

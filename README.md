@@ -6,7 +6,7 @@
 
 ## 功能概览
 
-- 约 97 篇中文课程种子（Prompt、Chain、Agent、RAG、LangGraph、MCP、Harness 等）
+- 约 107 篇中文课程种子（Prompt、Chain、Agent Loop、RAG、LangGraph、MCP、Harness 等）
 - 多阶段学习路线与成就展示
 - 课程测验、注册登录与进度统计
 - OpenAI 兼容流式 AI 助手（SSE，默认可接智谱，可切换供应商）
@@ -90,6 +90,23 @@ docker compose up -d --build
 # 3. 访问 http://localhost:8080
 # 查看日志：docker compose logs -f
 # 停止：docker compose down
+```
+
+### 打包并推送镜像到 CNB
+
+根目录提供脚本（默认推送到 `docker.cnb.cool/gail_hu/hello-cnb/ai-study-site`）：
+
+```bash
+# Linux / macOS
+chmod +x push-image.sh
+export CNB_TOKEN=你的访问令牌   # 首次或凭据失效时
+./push-image.sh                 # 推送 1.0.0 + latest
+./push-image.sh 1.0.1           # 指定版本
+
+# Windows
+set CNB_TOKEN=你的访问令牌
+push-image.bat
+push-image.bat 1.0.1
 ```
 
 
