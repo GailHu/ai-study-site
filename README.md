@@ -28,6 +28,8 @@ Java 沙箱与 MCP 开发台会在**本机**执行编译与外部进程。
 - （可选）任意 OpenAI 兼容供应商的 API Key（默认示例对接智谱：[open.bigmodel.cn](https://open.bigmodel.cn)）
 - （可选）Python 3，用于运行 MCP echo 示例
 
+
+
 ## 快速开始
 
 ```bash
@@ -47,6 +49,17 @@ mvn spring-boot:run
 
 # 4. 浏览器访问
 # http://localhost:8080
+
+## win 命令行启动
+
+# 结束占用 8080 的进程（如有）
+Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue |
+  ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+
+# 设置 JDK / Maven 并启动
+$env:JAVA_HOME = "D:\Develop\Java\jdk-17"
+$env:Path = "D:\Develop\Java\jdk-17\bin;D:\Develop\apache-maven-3.8.1\bin;" + $env:Path
+mvn -B spring-boot:run
 ```
 
 打包运行：
@@ -56,16 +69,22 @@ mvn -B package -DskipTests
 java -jar target/langchain-learning-1.0.0.jar
 ```
 
+
+
 ### 可选配置
 
-| 变量 / 配置 | 说明 |
-|-------------|------|
-| `AI_API_KEY` / `OPENAI_API_KEY` / `spring.ai.openai.api-key` | 模型 API Key（默认占位 `demo`，聊天不可用） |
-| `AI_BASE_URL` / `spring.ai.openai.base-url` | OpenAI 兼容 API 根地址（默认智谱 `https://open.bigmodel.cn/api/paas`） |
-| `AI_COMPLETIONS_PATH` / `spring.ai.openai.chat.completions-path` | Chat Completions 路径（默认 `/v4/chat/completions`） |
-| `AI_MODEL` / `spring.ai.openai.chat.options.model` | 模型名（默认 `glm-4-flash`） |
-| `SPRING_PROFILES_ACTIVE` | 默认 `local` |
-| `SANDBOX_JDK_HOME` / `sandbox.jdk-home` | 沙箱使用的 JDK 路径；留空则探测 `JAVA_HOME` |
+
+| 变量 / 配置                                                          | 说明                                                          |
+| ---------------------------------------------------------------- | ----------------------------------------------------------- |
+| `AI_API_KEY` / `OPENAI_API_KEY` / `spring.ai.openai.api-key`     | 模型 API Key（默认占位 `demo`，聊天不可用）                               |
+| `AI_BASE_URL` / `spring.ai.openai.base-url`                      | OpenAI 兼容 API 根地址（默认智谱 `https://open.bigmodel.cn/api/paas`） |
+| `AI_COMPLETIONS_PATH` / `spring.ai.openai.chat.completions-path` | Chat Completions 路径（默认 `/v4/chat/completions`）              |
+| `AI_MODEL` / `spring.ai.openai.chat.options.model`               | 模型名（默认 `glm-4-flash`）                                       |
+| `SPRING_PROFILES_ACTIVE`                                         | 默认 `local`                                                  |
+| `SANDBOX_JDK_HOME` / `sandbox.jdk-home`                          | 沙箱使用的 JDK 路径；留空则探测 `JAVA_HOME`                              |
+
+
+
 
 ### MCP 示例
 
@@ -73,15 +92,19 @@ java -jar target/langchain-learning-1.0.0.jar
 2. 参考仓库根目录的 `mc1.example.json` / `mc2.example.json`，或直接使用已提交的相对路径样例 `mc1.json` / `mc2.json`
 3. 在页面「MCP 开发台」中加载配置并连接
 
+
+
 ## 技术栈
 
-| 层 | 技术 |
-|----|------|
-| 后端 | Spring Boot 3.4.5、Spring Data JPA、WebFlux（SSE） |
-| AI | Spring AI 1.0.0 → OpenAI 兼容 Chat（默认可接智谱 GLM） |
-| 数据 | SQLite |
-| 前端 | Thymeleaf + 原生 JS/CSS |
-| MCP | 官方 Java SDK 0.9.0 |
+
+| 层   | 技术                                             |
+| --- | ---------------------------------------------- |
+| 后端  | Spring Boot 3.4.5、Spring Data JPA、WebFlux（SSE） |
+| AI  | Spring AI 1.0.0 → OpenAI 兼容 Chat（默认可接智谱 GLM）   |
+| 数据  | SQLite                                         |
+| 前端  | Thymeleaf + 原生 JS/CSS                          |
+| MCP | 官方 Java SDK 0.9.0                              |
+
 
 Maven 坐标：`top.mengbaihe:langchain-learning:1.0.0`  
 Java 包名：`top.mengbaihe.langchainlearning`
@@ -119,6 +142,8 @@ Java 包名：`top.mengbaihe.langchainlearning`
 - 课程中的代码示例多为教学用途，引用第三方片段时请以各原项目许可证为准
 
 ---
+
+
 
 ## English Summary
 

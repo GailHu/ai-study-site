@@ -29,8 +29,7 @@ spring:
       chat: openai
     openai:
       # ---------- 模型供应商（OpenAI 兼容）----------
-      # 默认：智谱 GLM（OpenAI 兼容接口）
-      # 切换供应商时修改 base-url、completions-path、api-key、chat.options.model 即可
+      # 切换供应商时修改 base-url、completions-path、api-key、chat.options.model
       #
       # 智谱：  base-url=https://open.bigmodel.cn/api/paas  completions-path=/v4/chat/completions  model=glm-4-flash
       # DeepSeek：base-url=https://api.deepseek.com          completions-path=/v1/chat/completions  model=deepseek-chat
