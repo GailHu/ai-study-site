@@ -1,0 +1,41 @@
+name: Bug 报告
+description: 报告功能缺陷或异常行为
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请尽量提供可复现信息。涉及安全漏洞请勿公开填写，改走 SECURITY.md。
+  - type: textarea
+    id: describe
+    attributes:
+      label: 问题描述
+      description: 发生了什么？期望是什么？
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 一步步说明如何复现
+      placeholder: |
+        1. 启动应用…
+        2. 打开页面…
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: 例如 JDK 17 / Windows 10 / Maven 3.9
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志或截图
+      description: 请脱敏，勿粘贴 API Key
+    validations:
+      required: false

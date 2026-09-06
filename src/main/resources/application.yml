@@ -24,11 +24,24 @@ spring:
     multipart:
       max-file-size: 10MB
   ai:
-    zhipuai:
-      api-key: ${ZHIPUAI_API_KEY:demo}
+    # 使用 OpenAI 兼容 Chat 自动配置
+    model:
+      chat: openai
+    openai:
+      # ---------- 模型供应商（OpenAI 兼容）----------
+      # 默认：智谱 GLM（OpenAI 兼容接口）
+      # 切换供应商时修改 base-url、completions-path、api-key、chat.options.model 即可
+      #
+      # 智谱：  base-url=https://open.bigmodel.cn/api/paas  completions-path=/v4/chat/completions  model=glm-4-flash
+      # DeepSeek：base-url=https://api.deepseek.com          completions-path=/v1/chat/completions  model=deepseek-chat
+      # 通义：  base-url=https://dashscope.aliyuncs.com/compatible-mode  completions-path=/v1/chat/completions  model=qwen-plus
+      # OpenAI：base-url=https://api.openai.com             completions-path=/v1/chat/completions  model=gpt-4o-mini
+      api-key: ${AI_API_KEY:${OPENAI_API_KEY:demo}}
+      base-url: ${AI_BASE_URL:https://open.bigmodel.cn/api/paas}
       chat:
+        completions-path: ${AI_COMPLETIONS_PATH:/v4/chat/completions}
         options:
-          model: glm-4-flash
+          model: ${AI_MODEL:glm-4-flash}
           temperature: 0.7
 
 sandbox:
