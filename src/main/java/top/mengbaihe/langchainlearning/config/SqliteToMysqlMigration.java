@@ -18,6 +18,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -86,6 +87,12 @@ public class SqliteToMysqlMigration implements ApplicationRunner {
             for (int i = 1; i <= columnCount; i++) columns.add(metadata.getColumnLabel(i));
 
             String names = columns.stream().map(c -> "`" + c.replace("`", "``") + "`").reduce((a, b) -> a + "," + b).orElseThrow();
+            int[] targetTypes = new int[columnCount];
+            try (Statement metadataStatement = target.createStatement();
+                 ResultSet targetColumns = metadataStatement.executeQuery("SELECT " + names + " FROM `" + table + "` WHERE 1=0")) {
+                ResultSetMetaData targetMetadata = targetColumns.getMetaData();
+                for (int i = 0; i < columnCount; i++) targetTypes[i] = targetMetadata.getColumnType(i + 1);
+            }
             String placeholders = String.join(",", java.util.Collections.nCopies(columnCount, "?"));
             String updates = columns.stream().filter(c -> !c.equalsIgnoreCase("id"))
                     .map(c -> "`" + c.replace("`", "``") + "`=VALUES(`" + c.replace("`", "``") + "`)")
@@ -94,7 +101,14 @@ public class SqliteToMysqlMigration implements ApplicationRunner {
             long copied = 0;
             try (PreparedStatement insert = target.prepareStatement(sql)) {
                 while (sourceRows.next()) {
-                    for (int i = 1; i <= columnCount; i++) insert.setObject(i, sourceRows.getObject(i));
+                    for (int i = 1; i <= columnCount; i++) {
+                        Object value = sourceRows.getObject(i);
+                        if (targetTypes[i - 1] == Types.TIMESTAMP && value instanceof Number) {
+                            // SQLite's JDBC driver stores timestamps as epoch milliseconds by default.
+                            value = sourceRows.getTimestamp(i).toLocalDateTime();
+                        }
+                        insert.setObject(i, value);
+                    }
                     insert.addBatch();
                     if (++copied % 250 == 0) insert.executeBatch();
                 }
