@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('开发者社区')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav('forum')}"></nav>
+<main class="container forum-shell">
+    <section class="forum-banner"><div><span class="eyebrow eyebrow-dark">BUILDERS TALK</span><h1>开发者社区<span> /</span></h1><p>把问题带来，把经验留下。一起构建更可靠的智能体。</p></div><a class="btn btn-dark" th:href="@{/forum/new}">＋ 发布讨论</a></section>
+    <div class="forum-layout">
+        <section class="forum-main">
+            <div class="forum-toolbar"><div class="forum-tabs"><a th:href="@{/forum}" th:classappend="${selectedCategory == ''} ? 'selected'">全部讨论</a><a th:each="category : ${categories}" th:href="@{/forum(category=${category})}" th:text="${category}" th:classappend="${selectedCategory == category} ? 'selected'">分类</a></div><span class="forum-sort">最新发布 ↓</span></div>
+            <div class="forum-post-list" th:if="${!posts.isEmpty()}">
+                <article class="forum-post-row" th:each="post : ${posts}">
+                    <div class="post-vote"><span>✳</span><b th:text="${replyCounts[post.id]}">0</b><small>回复</small></div>
+                    <div class="post-row-body"><div class="post-meta"><span class="forum-category" th:text="${post.category}">分类</span><span th:text="${post.authorName}">作者</span><span>·</span><span th:text="${post.createdAt}">时间</span></div><h2><a th:href="@{'/forum/posts/' + ${post.id}}" th:text="${post.title}">帖子标题</a></h2><p class="post-excerpt" th:text="${post.content}">帖子正文摘要</p><a class="post-open" th:href="@{'/forum/posts/' + ${post.id}}">参与讨论 <span>→</span></a></div>
+                </article>
+            </div>
+            <div class="forum-empty" th:if="${posts.isEmpty()}"><span>✳</span><h2>这里还没有讨论</h2><p>从一个正在解决的问题开始，邀请大家一起思考。</p><a class="btn btn-primary" th:href="@{/forum/new}">发布第一条讨论</a></div>
+        </section>
+        <aside class="forum-aside"><section class="aside-card community-rules"><span class="aside-kicker">COMMUNITY NOTES</span><h3>让交流更有价值</h3><ul><li><b>01</b> 描述目标与遇到的具体问题</li><li><b>02</b> 分享可复现的代码和上下文</li><li><b>03</b> 记录试过的方案和结果</li></ul></section><section class="aside-card"><span class="aside-kicker">TOPICS TO EXPLORE</span><h3>正在构建什么？</h3><a th:each="category : ${categories}" th:href="@{/forum(category=${category})}" class="topic-link"><span th:text="${category}">Agent 实战</span><b>↗</b></a></section><div class="aside-prompt"><span>✳</span><p>好的 Agent，来自不断打磨的工程实践。</p></div></aside>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer><script th:replace="~{fragments :: scripts}"></script>
+</body>
+</html>

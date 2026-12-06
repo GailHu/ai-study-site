@@ -8,16 +8,11 @@ RUN mvn -B -DskipTests package
 FROM eclipse-temurin:17-jdk-jammy
 WORKDIR /app
 
-# 运行时数据目录（SQLite 等）
-RUN mkdir -p /app/data
 ENV SPRING_PROFILES_ACTIVE=default \
     JAVA_OPTS="-Xms256m -Xmx512m" \
     SERVER_PORT=8080
 
 COPY --from=build /build/target/langchain-learning-1.0.0.jar /app/app.jar
-
-# SQLite 落到可挂载目录
-ENV SPRING_DATASOURCE_URL=jdbc:sqlite:/app/data/langchain-learning.db
 
 EXPOSE 8080
 

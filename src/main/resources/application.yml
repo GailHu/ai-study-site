@@ -5,19 +5,29 @@ spring:
   application:
     name: langchain-learning
   profiles:
-    # 默认启用 local 配置，密钥请在 application-local.yml 中填写
+    # 本地密钥与连接参数放在 git 忽略的 application-local.yml 中
     active: ${SPRING_PROFILES_ACTIVE:local}
   datasource:
-    url: jdbc:sqlite:langchain-learning.db
-    driver-class-name: org.sqlite.JDBC
+    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:3306/ai_study_site?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
       ddl-auto: update
-    database-platform: org.hibernate.community.dialect.SQLiteDialect
     open-in-view: false
     properties:
       hibernate:
         format_sql: false
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 1s
+      connect-timeout: 1s
+  cache:
+    type: redis
   thymeleaf:
     cache: false
   servlet:

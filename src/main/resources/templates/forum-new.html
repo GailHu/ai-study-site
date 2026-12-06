@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('发布讨论')}"></head>
+<body><nav th:replace="~{fragments :: nav('forum')}"></nav>
+<main class="container forum-shell forum-compose-shell"><a class="back-link" th:href="@{/forum}">← 返回社区</a><section class="compose-card"><span class="eyebrow eyebrow-dark">START A CONVERSATION</span><h1>发布一条讨论</h1><p class="compose-intro">把问题背景、尝试过程和你想讨论的方向写清楚。</p><p class="forum-error" th:if="${error != null}" th:text="${error}"></p>
+<form method="post" th:action="@{/forum/posts}" class="forum-form"><label for="category">讨论分类</label><select id="category" name="category" required><option value="" disabled selected>选择最合适的主题</option><option th:each="category : ${categories}" th:value="${category}" th:text="${category}">分类</option></select><label for="title">标题</label><input id="title" name="title" type="text" minlength="8" maxlength="120" required placeholder="例如：如何让多工具 Agent 在失败后安全重试？"><label for="content">问题与背景</label><textarea id="content" name="content" minlength="20" maxlength="8000" rows="10" required placeholder="描述你正在做什么、目前的实现方式，以及希望大家帮你讨论的部分。"></textarea><div class="compose-footer"><span>支持纯文本，最多 8000 字</span><button class="btn btn-dark" type="submit">发布讨论 <span>↗</span></button></div></form></section></main>
+<footer th:replace="~{fragments :: footer}"></footer><script th:replace="~{fragments :: scripts}"></script></body></html>

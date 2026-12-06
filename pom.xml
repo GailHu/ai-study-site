@@ -15,7 +15,7 @@
     <artifactId>langchain-learning</artifactId>
     <version>1.0.0</version>
     <name>langchain-learning</name>
-    <description>LangChain 学习网站 - Spring AI + SQLite</description>
+    <description>智能体工程学习平台 - Spring AI + MySQL + Redis</description>
     <licenses>
         <license>
             <name>MIT License</name>
@@ -44,6 +44,10 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
 
@@ -68,10 +72,10 @@
             <scope>runtime</scope>
         </dependency>
         <dependency>
-            <groupId>org.hibernate.orm</groupId>
-            <artifactId>hibernate-community-dialects</artifactId>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
         </dependency>
-
         <!-- BCrypt 密码加密 -->
         <dependency>
             <groupId>org.springframework.security</groupId>

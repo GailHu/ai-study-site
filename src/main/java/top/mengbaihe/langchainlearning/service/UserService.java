@@ -9,10 +9,12 @@ import org.springframework.stereotype.Service;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final UserCredentialLookup credentialLookup;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, UserCredentialLookup credentialLookup) {
         this.userRepository = userRepository;
+        this.credentialLookup = credentialLookup;
     }
 
     public User register(String username, String password) {
@@ -27,15 +29,20 @@ public class UserService {
             throw new IllegalArgumentException("用户名已存在");
         }
         User user = new User(name, passwordEncoder.encode(password));
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        credentialLookup.evict(name);
+        return saved;
     }
 
     public User login(String username, String password) {
-        User user = userRepository.findByUsername(username == null ? "" : username.trim())
-                .orElseThrow(() -> new IllegalArgumentException("用户名或密码错误"));
-        if (!passwordEncoder.matches(password == null ? "" : password, user.getPassword())) {
+        String name = username == null ? "" : username.trim();
+        CachedUserCredential credential = credentialLookup.find(name);
+        if (credential == null || !passwordEncoder.matches(password == null ? "" : password, credential.passwordHash())) {
             throw new IllegalArgumentException("用户名或密码错误");
         }
+        User user = new User();
+        user.setId(credential.id());
+        user.setUsername(credential.username());
         return user;
     }
 

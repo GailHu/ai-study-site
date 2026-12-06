@@ -1,4 +1,4 @@
-# LangChain 学习站 - Docker Compose
+# AgentLab 智能体学习站 - Docker Compose
 #
 # 本地构建启动：
 #   docker compose up -d --build
@@ -8,7 +8,7 @@
 #   docker compose up -d
 #
 # 配置 API Key（推荐）：
-#   复制 .env.example 为 .env 后填写 AI_API_KEY 等变量
+#   复制 .env.example 为 .env 后填写 AI、MySQL 与 Redis 连接参数
 
 services:
   ai-study-site:
@@ -26,12 +26,12 @@ services:
       AI_BASE_URL: ${AI_BASE_URL:-https://open.bigmodel.cn/api/paas}
       AI_COMPLETIONS_PATH: ${AI_COMPLETIONS_PATH:-/v4/chat/completions}
       AI_MODEL: ${AI_MODEL:-glm-4-flash}
+      MYSQL_URL: ${MYSQL_URL:-jdbc:mysql://host.docker.internal:3306/ai_study_site?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}
+      MYSQL_USERNAME: ${MYSQL_USERNAME:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-}
+      REDIS_HOST: ${REDIS_HOST:-host.docker.internal}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
       JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx512m}
-    volumes:
-      # SQLite 与运行数据持久化
-      - ai-study-data:/app/data
     restart: unless-stopped
-
-volumes:
-  ai-study-data:

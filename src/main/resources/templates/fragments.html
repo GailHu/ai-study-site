@@ -3,7 +3,7 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title} + ' - LangChain 学习中心'">LangChain 学习中心</title>
+    <title th:text="${title} + ' - AgentLab 智能体学习社区'">AgentLab 智能体学习社区</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
 </head>
@@ -11,13 +11,14 @@
 <nav th:fragment="nav(current)" class="topnav">
     <div class="nav-inner">
         <a class="brand" th:href="@{/}">
-            <span class="brand-icon">🔗</span> LangChain 学习中心
+            <span class="brand-icon">A</span><span>agent<span class="brand-dot">.</span>lab</span>
         </a>
         <div class="nav-links">
-            <a th:href="@{/}" th:classappend="${current}=='home' ? 'active'">课程</a>
-            <a th:href="@{/roadmap}" th:classappend="${current}=='roadmap' ? 'active'">学习路线</a>
-            <a th:href="@{/sandbox}" th:classappend="${current}=='sandbox' ? 'active'">代码沙箱</a>
-            <a th:href="@{/progress}" th:classappend="${current}=='progress' ? 'active'">学习进度</a>
+            <a th:href="@{/}" th:classappend="${current}=='home' ? 'active'">学习</a>
+            <a th:href="@{/roadmap}" th:classappend="${current}=='roadmap' ? 'active'">成长路线</a>
+            <a th:href="@{/forum}" th:classappend="${current}=='forum' ? 'active'">开发者社区</a>
+            <a th:href="@{/sandbox}" th:classappend="${current}=='sandbox' ? 'active'">实验室</a>
+            <a th:href="@{/progress}" th:classappend="${current}=='progress' ? 'active'">学习记录</a>
         </div>
         <div class="nav-user">
             <th:block th:if="${user != null}">
@@ -33,7 +34,7 @@
 </nav>
 
 <footer th:fragment="footer" class="footer">
-    <p>LangChain 学习中心 · Spring AI + SQLite 构建 · 学习快乐 🎉</p>
+    <p>agent.lab · 从理解模型到交付可靠的智能体</p>
 </footer>
 
 <!-- 全局 AI 对话助手：右下角可拖动机器人浮窗 -->

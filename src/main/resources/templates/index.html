@@ -1,58 +1,87 @@
 <!DOCTYPE html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('课程中心')}"></head>
-<body>
+<head th:replace="~{fragments :: head('智能体工程学习平台')}"></head>
+<body class="site-home">
 <nav th:replace="~{fragments :: nav('home')}"></nav>
 
-<main class="container">
-    <section class="hero">
-        <h1>从零开始掌握 <span class="accent">LangChain</span></h1>
-        <p class="hero-sub">
-            系统化的 LangChain 中文学习路径，涵盖 Prompt、Chain、Agent、RAG 等核心概念。
-            还有一站式 AI 学习助手随时为你答疑。
-        </p>
-        <div class="hero-actions">
-            <button type="button" class="btn btn-primary" onclick="openAiAssistant()">🤖 问问 AI 助手</button>
-            <a class="btn btn-outline" href="#categories">开始学习 ↓</a>
+<main class="container home-shell">
+    <section class="home-hero">
+        <div class="hero-copy">
+            <div class="eyebrow"><span class="live-dot"></span> AGENT ENGINEERING · 学习、构建、交流</div>
+            <h1>让 AI 从<br><span>会回答</span>走向<br>会做事。</h1>
+            <p class="hero-sub">从模型与提示词，到工具调用、记忆、RAG、工作流和评估。用一条清晰的工程路线，构建真正可靠的智能体。</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#learning-path">探索学习路径 <span>↗</span></a>
+                <a class="text-link" th:href="@{/forum}">去开发者社区 <span>→</span></a>
+            </div>
+            <div class="hero-proof"><div class="avatar-stack"><i>林</i><i>周</i><i>AI</i></div><span>和开发者一起，把想法做成 Agent</span></div>
         </div>
-        <div class="hero-stats" th:if="${user != null and stats != null}">
-            <div class="stat"><strong th:text="${totalLessons}">0</strong><span>课程总数</span></div>
-            <div class="stat"><strong th:text="${stats.completed}">0</strong><span>已完成</span></div>
-            <div class="stat"><strong th:text="${stats.inProgress}">0</strong><span>学习中</span></div>
-            <div class="stat"><strong th:text="${stats.percent} + '%'">0%</strong><span>完成率</span></div>
+        <div class="hero-art" aria-label="智能体执行任务的示意图">
+            <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+            <div class="agent-core"><span class="core-spark">✳</span><b>AGENT</b><small>reason · act · learn</small></div>
+            <div class="orbit-node node-model"><span>◈</span><b>模型</b><small>理解与规划</small></div>
+            <div class="orbit-node node-tools"><span>⌘</span><b>工具</b><small>连接真实世界</small></div>
+            <div class="orbit-node node-memory"><span>▤</span><b>记忆</b><small>上下文与知识</small></div>
+            <div class="orbit-node node-eval"><span>↗</span><b>评估</b><small>验证每次行动</small></div>
+            <div class="art-caption"><span class="caption-line"></span> THE AGENT LOOP <span class="caption-line"></span></div>
         </div>
-        <div class="hero-stats" th:if="${user == null}">
-            <div class="stat"><strong th:text="${totalLessons}">0</strong><span>课程总数</span></div>
-            <div class="stat"><strong th:text="${categoryCount}">3</strong><span>大分类</span></div>
-            <div class="stat"><strong>24h</strong><span>AI 助手在线</span></div>
-            <a class="stat stat-link" th:href="@{/register}"><strong>免费注册</strong><span>记录学习进度 →</span></a>
+        <div class="hero-index">01 <span>/</span> 04</div>
+    </section>
+
+    <section class="quick-strip" aria-label="平台概览">
+        <div><span class="strip-label">学习内容</span><strong th:text="${totalLessons}">107</strong><span>篇工程课程</span></div>
+        <div><span class="strip-label">实战路线</span><strong>04</strong><span>阶段式成长</span></div>
+        <div><span class="strip-label">核心方向</span><strong>∞</strong><span>持续扩展的 Agent 生态</span></div>
+        <a th:href="@{/forum}" class="strip-community"><span class="strip-label">一起构建</span><strong>社区讨论 <b>↗</b></strong><span>分享问题，也分享解法</span></a>
+    </section>
+
+    <section class="path-section" id="learning-path">
+        <div class="section-heading">
+            <div><span class="eyebrow eyebrow-dark">A PRACTICAL LEARNING PATH</span><h2>从基础到生产级智能体</h2><p>学习的不只是框架，而是做出可用、可控、可评估的系统。</p></div>
+            <a class="text-link" th:href="@{/roadmap}">查看完整路线 <span>→</span></a>
+        </div>
+        <div class="path-grid">
+            <a class="path-card path-foundation" href="#courses"><span class="path-number">01 / FOUNDATION</span><span class="path-icon">◌</span><h3>打好模型应用基础</h3><p>Prompt、上下文、结构化输出与模型接口，理解应用的基本构件。</p><span class="path-tags">LLM 基础　·　Prompt　·　Spring AI</span></a>
+            <a class="path-card path-agent" href="#courses"><span class="path-number">02 / AGENT CORE</span><span class="path-icon">✳</span><h3>构建能行动的 Agent</h3><p>拆解 Agent Loop，掌握工具调用、状态、记忆和人工介入。</p><span class="path-tags">Agent Loop　·　Tools　·　Memory</span></a>
+            <a class="path-card path-systems" href="#courses"><span class="path-number">03 / KNOWLEDGE</span><span class="path-icon">⌘</span><h3>连接知识与外部世界</h3><p>用 RAG、MCP 与多步工作流，让智能体安全地获取上下文。</p><span class="path-tags">RAG　·　MCP　·　LangGraph</span></a>
+            <a class="path-card path-production" href="#courses"><span class="path-number">04 / PRODUCTION</span><span class="path-icon">↗</span><h3>走向可靠交付</h3><p>加入评估、观测、沙箱和防护，把 Demo 打磨成可以迭代的产品。</p><span class="path-tags">Eval　·　Observability　·　Harness</span></a>
         </div>
     </section>
 
-    <section id="categories">
+    <section class="feature-band">
+        <div class="feature-mark">LAB<span> / 02</span></div>
+        <div class="feature-copy"><span class="eyebrow">BUILD WHILE YOU LEARN</span><h2>读完一课，<br>马上动手验证。</h2><p>在代码沙箱和 MCP 实验台里跑代码、连接工具。把每个概念变成一次可观察的实验。</p><div class="feature-links"><a th:href="@{/sandbox}">打开代码沙箱 ↗</a><a th:href="@{/mcp}">进入 MCP 实验台 ↗</a></div></div>
+        <div class="terminal-card"><div class="terminal-top"><span></span><span></span><span></span><label>agent_loop.java</label></div><pre><i>while</i> (!task.isComplete()) {
+  var plan = agent.<b>reason</b>(context);
+  var result = tools.<b>execute</b>(plan);
+  context.<b>observe</b>(result);
+}
+<em>// build · observe · improve</em></pre><div class="terminal-status"><span>●</span> ready to experiment</div></div>
+    </section>
+
+    <section class="courses-section" id="courses">
+        <div class="section-heading">
+            <div><span class="eyebrow eyebrow-dark">THE KNOWLEDGE BASE</span><h2>从一个问题开始学习</h2><p>按主题探索课程，也可以沿着成长路线一步步推进。</p></div>
+            <a class="text-link" th:href="@{/roadmap}">查看学习地图 <span>→</span></a>
+        </div>
         <th:block th:each="entry : ${byCategory}">
-            <h2 class="category-title" th:text="${entry.key}">分类</h2>
-            <div class="lesson-grid">
-                <a class="lesson-card" th:each="lesson : ${entry.value}" th:href="@{'/lesson/' + ${lesson.id}}">
-                    <div class="lesson-card-head">
-                        <span class="badge"
-                              th:classappend="${lesson.difficulty}=='入门' ? 'b-green' : (${lesson.difficulty}=='高级' ? 'b-red' : 'b-yellow')"
-                              th:text="${lesson.difficulty}">难度</span>
-                        <span class="badge"
-                              th:if="${user != null and statusMap != null}"
-                              th:with="st=${statusMap[lesson.id]}"
-                              th:classappend="${st}=='COMPLETED' ? 'b-green' : (${st}=='IN_PROGRESS' ? 'b-yellow' : 'b-gray')"
-                              th:text="${st}=='COMPLETED' ? '✓ 已完成' : (${st}=='IN_PROGRESS' ? '学习中' : '未开始')">未开始</span>
-                    </div>
-                    <h3 th:text="${lesson.title}">课程标题</h3>
-                    <p th:text="${lesson.summary}">课程摘要</p>
-                    <span class="lesson-more">开始学习 →</span>
-                </a>
+            <div class="course-group">
+                <div class="course-group-head"><h3 th:text="${entry.key}">分类</h3><span th:text="${#lists.size(entry.value)} + ' LESSONS'">课程</span></div>
+                <div class="lesson-grid">
+                    <a class="lesson-card" th:each="lesson, iter : ${entry.value}" th:if="${iter.index < 3}" th:href="@{'/lesson/' + ${lesson.id}}">
+                        <div class="lesson-card-head"><span class="badge" th:classappend="${lesson.difficulty}=='入门' ? 'b-green' : (${lesson.difficulty}=='高级' ? 'b-red' : 'b-yellow')" th:text="${lesson.difficulty}">难度</span><span class="course-arrow">↗</span></div>
+                        <h3 th:text="${lesson.title}">课程标题</h3><p th:text="${lesson.summary}">课程摘要</p>
+                        <span class="lesson-more">打开课程 <b>→</b></span>
+                    </a>
+                </div>
             </div>
         </th:block>
     </section>
-</main>
 
+    <section class="community-cta">
+        <div class="community-cta-icon">↗</div><div><span class="eyebrow eyebrow-dark">THE BUILDER'S COMMUNITY</span><h2>卡在一个问题？和同行一起拆解。</h2><p>分享 Agent 实战、讨论架构取舍、贴出报错现场。每一次交流，都能让项目往前走一步。</p></div><a class="btn btn-dark" th:href="@{/forum}">逛逛开发者社区 <span>↗</span></a>
+    </section>
+</main>
 <footer th:replace="~{fragments :: footer}"></footer>
 <script th:replace="~{fragments :: scripts}"></script>
 </body>

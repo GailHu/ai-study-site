@@ -1,17 +1,25 @@
-# LangChain 学习中心
+# AgentLab 智能体工程学习社区
 
-基于 Spring Boot 3.4 + Spring AI + SQLite + Thymeleaf 的 **LangChain 中文学习网站**：系统化课程、测验、学习进度、流式 AI 助手、Java 代码沙箱与 MCP 在线开发台。
+基于 Spring Boot 3.4 + Spring AI + SQLite + Thymeleaf 的 **智能体工程学习平台**：系统化课程、Agent 开发路线、讨论论坛、测验、学习进度、流式 AI 助手、Java 代码沙箱与 MCP 在线开发台。
 
 > 这是可本地运行的**学习型 Web 应用**，不是可发布到 Maven Central 的 SDK。
 
 ## 功能概览
 
 - 约 107 篇中文课程种子（Prompt、Chain、Agent Loop、RAG、LangGraph、MCP、Harness 等）
+- 智能体工程路线：从模型基础、工具调用到知识接入、编排和生产评估
+- 开发者论坛：分类发帖、详情阅读与登录用户回复
 - 多阶段学习路线与成就展示
 - 课程测验、注册登录与进度统计
 - OpenAI 兼容流式 AI 助手（SSE，默认可接智谱，可切换供应商）
 - 本机 JDK Java 代码沙箱
 - MCP 在线开发台（含 `test-mcp/echo_server.py` 示例）
+
+## MySQL 与 Redis（本地开发）
+
+应用使用 MySQL 保存课程、账号、学习进度、测验、聊天与论坛数据，使用 Redis 缓存登录凭据查询（缓存 10 分钟）。复制 `src/main/resources/application-local.yml.example` 为已被 Git 忽略的 `application-local.yml`，设置 MySQL 和 Redis 连接参数。MySQL 数据库 `ai_study_site` 会在首次连接时自动创建。
+
+从旧 SQLite 文件迁移时，先在本地配置好 MySQL/Redis，然后仅在第一次启动时设置 `APP_MIGRATION_SQLITE_TO_MYSQL=true`。应用会导入 `langchain-learning.db` 中的用户、课程、题目、答题、学习进度和聊天记录；成功后取消该环境变量再正常启动。SQLite 文件会保留作备份。
 
 ## 安全声明（必读）
 
