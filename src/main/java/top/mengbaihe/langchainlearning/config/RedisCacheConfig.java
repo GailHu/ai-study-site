@@ -5,9 +5,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.interceptor.CacheErrorHandler;
-import org.springframework.cache.support.SimpleCacheErrorHandler;
+import org.springframework.cache.interceptor.SimpleCacheErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -22,7 +23,7 @@ import java.time.Duration;
 
 @Configuration
 @EnableCaching
-public class RedisCacheConfig {
+public class RedisCacheConfig implements CachingConfigurer {
     private static final Logger log = LoggerFactory.getLogger(RedisCacheConfig.class);
 
     @Bean
@@ -37,8 +38,9 @@ public class RedisCacheConfig {
     }
 
     /** Redis 临时不可用时跳过缓存，用户登录仍可由 MySQL 完成。 */
+    @Override
     @Bean
-    public CacheErrorHandler cacheErrorHandler() {
+    public CacheErrorHandler errorHandler() {
         return new SimpleCacheErrorHandler() {
             @Override public void handleCacheGetError(RuntimeException ex, Cache cache, Object key) {
                 log.warn("Redis cache read failed; falling back to the database");
