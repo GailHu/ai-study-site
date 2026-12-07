@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -103,19 +104,25 @@ public class SandboxService {
             Files.writeString(src, code, StandardCharsets.UTF_8);
 
             // ---- 编译 ----
-            ProcessBuilder pb = new ProcessBuilder(List.of(bin("javac"), "-encoding", "UTF-8", src.toString()))
-                    .directory(dir.toFile())
-                    .redirectErrorStream(true);
-            String compileOut = exec(pb, COMPILE_TIMEOUT_MS);
-            if (!compileOut.isBlank()) {
-                return new RunResult(false, "", "【编译失败】\n" + compileOut,
+            ProcessOutput compilation = exec(sandboxProcess(dir,
+                    bin("javac"), "-J-Xmx128m", "-encoding", "UTF-8", src.toString()), COMPILE_TIMEOUT_MS);
+            if (compilation.timedOut()) {
+                return new RunResult(false, "", "【编译失败】\n（编译超时）",
+                        System.currentTimeMillis() - start, "编译超时");
+            }
+            if (compilation.exitCode() != 0) {
+                String diagnostics = (compilation.stderr() + "\n" + compilation.stdout()).strip();
+                if (diagnostics.isEmpty()) {
+                    diagnostics = "javac 退出码：" + compilation.exitCode();
+                }
+                return new RunResult(false, "", "【编译失败】\n" + diagnostics,
                         System.currentTimeMillis() - start, "编译失败");
             }
 
             // ---- 运行（SecurityManager 沙箱策略）----
             Path policy = dir.resolve("sandbox.policy");
             Files.writeString(policy, buildPolicy(dir), StandardCharsets.UTF_8);
-            ProcessBuilder rp = new ProcessBuilder(List.of(
+            ProcessBuilder rp = sandboxProcess(dir,
                     bin("java"),
                     "-Xmx128m",
                     "-Dfile.encoding=UTF-8",
@@ -124,16 +131,20 @@ public class SandboxService {
                     "-Djava.security.manager=default",
                     "-Djava.security.policy==" + policy.toAbsolutePath(),
                     "-cp", dir.toAbsolutePath().toString(),
-                    className))
-                    .directory(dir.toFile())
-                    .redirectErrorStream(false);
-            RunOutput out = execSplit(rp, RUN_TIMEOUT_MS);
-            boolean timedOut = out.timedOut();
-            String message = timedOut
-                    ? "运行超时（超过 " + RUN_TIMEOUT_MS / 1000 + " 秒，已强制终止）"
-                    : (out.stderr().isBlank() ? "运行成功" : "运行结束（有错误输出）");
-            return new RunResult(!timedOut, out.stdout(),
-                    out.stderr().isBlank() ? "" : "【标准错误】\n" + out.stderr(),
+                    className);
+            ProcessOutput out = exec(rp, RUN_TIMEOUT_MS);
+            boolean ok = !out.timedOut() && out.exitCode() == 0;
+            String stderr = filterJvmWarnings(out.stderr());
+            String message;
+            if (out.timedOut()) {
+                message = "运行超时（超过 " + RUN_TIMEOUT_MS / 1000 + " 秒，已强制终止）";
+            } else if (!ok) {
+                message = "运行失败（退出码：" + out.exitCode() + "）";
+            } else {
+                message = stderr.isBlank() ? "运行成功" : "运行结束（有错误输出）";
+            }
+            return new RunResult(ok, out.stdout(),
+                    stderr.isBlank() ? "" : "【标准错误】\n" + stderr,
                     System.currentTimeMillis() - start, message);
         } catch (Exception e) {
             log.error("沙箱执行失败", e);
@@ -144,52 +155,54 @@ public class SandboxService {
         }
     }
 
-    private record RunOutput(String stdout, String stderr, boolean timedOut) {
+    private record ProcessOutput(String stdout, String stderr, int exitCode, boolean timedOut) {
     }
 
-    private String exec(ProcessBuilder pb, long timeoutMs) throws IOException, InterruptedException {
-        Process p = pb.start();
-        if (!p.waitFor(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)) {
-            p.destroyForcibly();
-            return "（编译超时）";
+    private ProcessBuilder sandboxProcess(Path dir, String... command) {
+        ProcessBuilder pb = new ProcessBuilder(command).directory(dir.toFile());
+        // 沙箱子进程使用自己的 JVM 配置，避免继承宿主应用的 JVM 启动选项。
+        for (String option : List.of("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS", "JDK_JAVAC_OPTIONS")) {
+            pb.environment().remove(option);
         }
-        return new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        return pb;
     }
 
-    private RunOutput execSplit(ProcessBuilder pb, long timeoutMs) throws IOException, InterruptedException {
-        File outFile = File.createTempFile("jc-out", ".txt");
-        File errFile = File.createTempFile("jc-err", ".txt");
-        boolean timedOut = false;
+    private ProcessOutput exec(ProcessBuilder pb, long timeoutMs) throws IOException, InterruptedException {
+        Path outFile = Files.createTempFile("jc-out", ".txt");
+        Path errFile = null;
+        Process process = null;
         try {
-            pb.redirectOutput(outFile);
-            pb.redirectError(errFile);
-            Process p = pb.start();
-            if (!p.waitFor(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)) {
-                p.destroyForcibly();
-                p.waitFor(2, java.util.concurrent.TimeUnit.SECONDS);
-                timedOut = true;
-            }
-            String stdout = new String(Files.readAllBytes(outFile.toPath()), StandardCharsets.UTF_8);
-            String stderr = filterJvmWarnings(
-                    new String(Files.readAllBytes(errFile.toPath()), StandardCharsets.UTF_8));
+            errFile = Files.createTempFile("jc-err", ".txt");
+            pb.redirectOutput(outFile.toFile());
+            pb.redirectError(errFile.toFile());
+            process = pb.start();
+            boolean timedOut = !process.waitFor(timeoutMs, TimeUnit.MILLISECONDS);
             if (timedOut) {
-                stdout += "\n（进程已超时终止）";
+                process.destroyForcibly();
+                process.waitFor(2, TimeUnit.SECONDS);
             }
-            return new RunOutput(stdout, stderr, timedOut);
+            return new ProcessOutput(Files.readString(outFile), Files.readString(errFile),
+                    timedOut ? -1 : process.exitValue(), timedOut);
         } finally {
-            Files.deleteIfExists(outFile.toPath());
-            Files.deleteIfExists(errFile.toPath());
+            if (process != null && process.isAlive()) {
+                process.destroyForcibly();
+            }
+            Files.deleteIfExists(outFile);
+            if (errFile != null) {
+                Files.deleteIfExists(errFile);
+            }
         }
     }
 
-    /** 过滤 SecurityManager 弃用等 JVM 启动告警，避免干扰用户输出 */
+    /** 过滤启动时固定的 SecurityManager 提示，保留用户程序写入的告警。 */
     private static String filterJvmWarnings(String stderr) {
         if (stderr == null || stderr.isBlank()) {
             return "";
         }
         StringBuilder sb = new StringBuilder();
         for (String line : stderr.split("\r?\n")) {
-            if (!line.startsWith("WARNING:")) {
+            if (!line.equals("WARNING: A command line option has enabled the Security Manager")
+                    && !line.equals("WARNING: The Security Manager is deprecated and will be removed in a future release")) {
                 sb.append(line).append("\n");
             }
         }
